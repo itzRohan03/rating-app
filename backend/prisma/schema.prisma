@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  address   String
+  role      Role     @default(USER)
+
+  // Store owner relationship (one-to-one)
+  store     Store?   @relation("StoreOwner")
+  storeId   Int?     @unique
+
+  ratings   Rating[]
+}
+
+model Store {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  address   String
+
+  // Owner of store (reverse relation)
+  owner     User?    @relation("StoreOwner", fields: [ownerId], references: [id])
+  ownerId   Int?     @unique
+
+  ratings   Rating[]
+}
+
+model Rating {
+  id       Int     @id @default(autoincrement())
+  rating   Int
+
+  user     User    @relation(fields: [userId], references: [id])
+  userId   Int
+
+  store    Store   @relation(fields: [storeId], references: [id])
+  storeId  Int
+}
+
+enum Role {
+  ADMIN
+  USER
+  OWNER
+}
